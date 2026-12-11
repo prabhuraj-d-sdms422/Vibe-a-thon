@@ -1,4 +1,7 @@
-/** Calendar helpers for "YYYY-MM-DD" strings. Dates are treated as plain calendar days (UTC math), never shifted by the browser's zone. */
+/** Calendar helpers for "YYYY-MM-DD" strings. Dates are plain calendar days (UTC math), never shifted by the browser's zone. */
+import type { Locale } from "@/lib/i18n";
+
+const INTL_LOCALE: Record<Locale, string> = { en: "en-GB", hi: "hi-IN" };
 
 function toUtc(date: string): Date {
   const [year, month, day] = date.split("-").map(Number);
@@ -11,22 +14,26 @@ export function addDays(date: string, days: number): string {
   return next.toISOString().slice(0, 10);
 }
 
-const weekday = new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "UTC" });
-const dayMonth = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
-const long = new Intl.DateTimeFormat("en-GB", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-  timeZone: "UTC",
-});
+const format = (locale: Locale, options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat(INTL_LOCALE[locale], { ...options, timeZone: "UTC" });
 
-export function dayChipLabel(date: string, today: string): { top: string; bottom: string } {
-  const top = date === today ? "Today" : date === addDays(today, 1) ? "Tomorrow" : weekday.format(toUtc(date));
-  return { top, bottom: dayMonth.format(toUtc(date)) };
+const RELATIVE: Record<Locale, { today: string; tomorrow: string }> = {
+  en: { today: "Today", tomorrow: "Tomorrow" },
+  hi: { today: "आज", tomorrow: "कल" },
+};
+
+export function dayChipLabel(date: string, today: string, locale: Locale = "en"): { top: string; bottom: string } {
+  const top =
+    date === today
+      ? RELATIVE[locale].today
+      : date === addDays(today, 1)
+        ? RELATIVE[locale].tomorrow
+        : format(locale, { weekday: "short" }).format(toUtc(date));
+  return { top, bottom: format(locale, { day: "numeric", month: "short" }).format(toUtc(date)) };
 }
 
-export function longDateLabel(date: string): string {
-  return long.format(toUtc(date));
+export function longDateLabel(date: string, locale: Locale = "en"): string {
+  return format(locale, { weekday: "long", day: "numeric", month: "long" }).format(toUtc(date));
 }
 
 /** "19:30" → minutes after midnight. */
@@ -35,10 +42,16 @@ export function minutesOf(time: string): number {
   return hours * 60 + minutes;
 }
 
-/** Minutes → "1 h 05 min" style duration for the floor. */
-export function durationLabel(minutes: number): string {
-  if (minutes < 60) return `${minutes} min`;
+const UNITS: Record<Locale, { min: string; hour: string }> = {
+  en: { min: "min", hour: "h" },
+  hi: { min: "मिनट", hour: "घंटे" },
+};
+
+/** Minutes → "45 min", "1 h", "1 h 05 min" (or the Hindi equivalent). */
+export function durationLabel(minutes: number, locale: Locale = "en"): string {
+  const unit = UNITS[locale];
+  if (minutes < 60) return `${minutes} ${unit.min}`;
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
-  return rest === 0 ? `${hours} h` : `${hours} h ${String(rest).padStart(2, "0")} min`;
+  return rest === 0 ? `${hours} ${unit.hour}` : `${hours} ${unit.hour} ${String(rest).padStart(2, "0")} ${unit.min}`;
 }

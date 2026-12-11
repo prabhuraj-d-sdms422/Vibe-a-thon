@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { EllipsisVertical, Sparkles, UserPlus, X } from "lucide-react";
+import { EllipsisVertical, UserPlus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -14,7 +14,8 @@ import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 import { durationLabel, minutesOf } from "@/lib/dates";
-import { stateLabel } from "@/components/floor/floor-plan";
+import { useLocale, useMessages, type Locale } from "@/lib/i18n";
+import { floorMessages } from "@/lib/i18n/messages/floor";
 import {
   createWaitlistBody,
   MAX_PARTY,
@@ -34,14 +35,15 @@ const PARTY_SIZES = Array.from({ length: MAX_PARTY }, (_, i) => i + 1);
 export function PartySizePicker({
   value,
   onChange,
-  label = "Party size",
+  label,
 }: {
   value: number;
   onChange: (size: number) => void;
   label?: string;
 }) {
+  const t = useMessages(floorMessages);
   return (
-    <div role="radiogroup" aria-label={label} className="grid grid-cols-8 gap-1">
+    <div role="radiogroup" aria-label={label ?? t.partySize} className="grid grid-cols-8 gap-1">
       {PARTY_SIZES.map((size) => (
         <button
           key={size}
@@ -78,20 +80,15 @@ export function BookingsList({
   onCancel: (booking: BookingView) => void;
   onNoShow: (booking: BookingView) => void;
 }) {
+  const t = useMessages(floorMessages);
   if (bookings.length === 0) {
-    return (
-      <p className="px-1 py-8 text-pencil">
-        No bookings today. Walk-ins can go straight to a free table.
-      </p>
-    );
+    return <p className="px-1 py-8 text-pencil">{t.noBookings}</p>;
   }
   const upcoming = bookings.filter((b) => b.status === "booked").length;
   return (
     <div className="flex flex-col">
       {upcoming === 0 && (
-        <p className="px-1 pb-3 text-pencil">
-          No more bookings today. Walk-ins can go straight to a free table.
-        </p>
+        <p className="px-1 pb-3 text-pencil">{t.noMoreBookings}</p>
       )}
       <ul className="divide-y divide-rule">
         {bookings.map((booking) => (
@@ -124,12 +121,14 @@ function BookingRow({
 }) {
   const active = booking.status === "booked";
   const closed = booking.status === "cancelled" || booking.status === "no_show";
+  const t = useMessages(floorMessages);
   const lateBy = minutesOf(nowTime) - minutesOf(booking.time);
+  const dueSoon = booking.late || -lateBy <= 30;
   return (
-    <li className={cn("flex gap-3 py-3", !active && "opacity-60")}>
+    <li className="flex gap-3 py-3">
       <span className="tabular w-12 shrink-0 pt-0.5 text-[17px] font-semibold">{booking.time}</span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className={cn("truncate font-semibold", closed && "line-through")}>
+        <span className={cn("truncate text-[15px] font-semibold", !active && "text-pencil", closed && "line-through")}>
           {booking.guestName}, {booking.partySize}
         </span>
         <span className="flex flex-wrap items-center gap-x-2 text-[13px] text-pencil">
@@ -142,19 +141,19 @@ function BookingRow({
       </div>
       {active && (
         <div className="flex shrink-0 items-start gap-1">
-          <Button size="sm" onClick={() => onSeat(booking)}>
-            Seat
+          <Button variant={dueSoon ? "default" : "outline"} onClick={() => onSeat(booking)}>
+            {t.seat}
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger
-              render={<Button size="icon-sm" variant="ghost" aria-label={`More for ${booking.guestName}`} />}
+              render={<Button size="icon" variant="ghost" aria-label={t.moreFor(booking.guestName)} />}
             >
               <EllipsisVertical />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-44">
-              <DropdownMenuItem onClick={() => onNoShow(booking)}>Mark as no-show</DropdownMenuItem>
+              {booking.late && <DropdownMenuItem onClick={() => onNoShow(booking)}>{t.markNoShow}</DropdownMenuItem>}
               <DropdownMenuItem variant="destructive" onClick={() => onCancel(booking)}>
-                Cancel booking
+                {t.cancelBooking}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -165,33 +164,31 @@ function BookingRow({
 }
 
 function BookingStatus({ booking, lateBy }: { booking: BookingView; lateBy: number }) {
+  const locale = useLocale();
+  const t = floorMessages[locale];
   switch (booking.status) {
     case "booked":
       return booking.late ? (
-        <span className="font-semibold text-grease">{durationLabel(lateBy)} late</span>
+        <span className="font-semibold text-grease">{t.late(durationLabel(lateBy, locale))}</span>
       ) : null;
     case "seated":
-      return <span className="font-semibold text-bottle">Seated</span>;
+      return <span className="font-semibold text-bottle">{t.statusSeated}</span>;
     case "completed":
-      return <span>Finished</span>;
+      return <span>{t.statusFinished}</span>;
     case "cancelled":
-      return <span>Cancelled</span>;
+      return <span>{t.statusCancelled}</span>;
     case "no_show":
-      return <span>No-show</span>;
+      return <span>{t.statusNoShow}</span>;
   }
 }
 
 /* ---------- Waitlist ---------- */
 
-function ordinal(n: number): string {
-  const suffix = n % 10 === 1 && n % 100 !== 11 ? "st" : n % 10 === 2 && n % 100 !== 12 ? "nd" : n % 10 === 3 && n % 100 !== 13 ? "rd" : "th";
-  return `${n}${suffix}`;
-}
-
-export function quoteLabel(quotedMin: number | null): string {
-  if (quotedMin === null) return "No table before close";
-  if (quotedMin === 0) return "Table free now";
-  return `About ${durationLabel(quotedMin)}`;
+export function quoteLabel(quotedMin: number | null, locale: Locale = "en"): string {
+  const t = floorMessages[locale];
+  if (quotedMin === null) return t.quoteNone;
+  if (quotedMin === 0) return t.quoteNow;
+  return t.quoteAbout(durationLabel(quotedMin, locale));
 }
 
 export function WaitlistPanel({
@@ -205,6 +202,8 @@ export function WaitlistPanel({
   onSeat: (entry: WaitlistView) => void;
   onRemove: (entry: WaitlistView) => void;
 }) {
+  const locale = useLocale();
+  const t = floorMessages[locale];
   const [form, setForm] = useState({ guestName: "", phone: "", partySize: 2 });
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -213,7 +212,7 @@ export function WaitlistPanel({
     event.preventDefault();
     const parsed = createWaitlistBody.safeParse(form);
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Check the details.");
+      setError(locale === "en" ? (parsed.error.issues[0]?.message ?? t.checkDetails) : t.checkDetails);
       return;
     }
     setError(null);
@@ -228,7 +227,7 @@ export function WaitlistPanel({
       <form onSubmit={submit} noValidate className="flex flex-col gap-3 rounded-[10px] border border-rule bg-card p-3">
         <div className="grid grid-cols-2 gap-2">
           <div className="flex flex-col gap-1">
-            <Label htmlFor="wl-name">Name</Label>
+            <Label htmlFor="wl-name">{t.name}</Label>
             <Input
               id="wl-name"
               maxLength={60}
@@ -237,7 +236,7 @@ export function WaitlistPanel({
             />
           </div>
           <div className="flex flex-col gap-1">
-            <Label htmlFor="wl-phone">Phone</Label>
+            <Label htmlFor="wl-phone">{t.phone}</Label>
             <Input
               id="wl-phone"
               type="tel"
@@ -256,34 +255,34 @@ export function WaitlistPanel({
         )}
         <Button type="submit" disabled={saving}>
           {saving ? <Spinner /> : <UserPlus />}
-          Add to waitlist
+          {t.addToWaitlist}
         </Button>
       </form>
 
       {entries.length === 0 ? (
-        <p className="px-1 text-pencil">Nobody is waiting. Add walk-in parties here to quote them a wait.</p>
+        <p className="px-1 text-pencil">{t.nobodyWaiting}</p>
       ) : (
         <ol className="divide-y divide-rule">
           {entries.map((entry) => (
             <li key={entry.id} className="flex items-center gap-3 py-3">
               <span className="tabular w-9 shrink-0 text-[13px] font-semibold text-pencil">
-                {ordinal(entry.position)}
+                {t.position(entry.position)}
               </span>
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="truncate font-semibold">
+                <span className="truncate text-[15px] font-semibold">
                   {entry.guestName}, {entry.partySize}
                 </span>
                 <span className="tabular text-[13px] text-pencil">
                   <span className={cn("font-semibold", entry.quotedMin === 0 ? "text-bottle" : "text-brass-ink")}>
-                    {quoteLabel(entry.quotedMin)}
+                    {quoteLabel(entry.quotedMin, locale)}
                   </span>
-                  , waiting {durationLabel(entry.waitedMin)}
+                  , {t.waitingFor(durationLabel(entry.waitedMin, locale))}
                 </span>
               </div>
-              <Button size="sm" variant={entry.quotedMin === 0 ? "default" : "outline"} onClick={() => onSeat(entry)}>
-                Seat
+              <Button variant={entry.quotedMin === 0 ? "default" : "outline"} onClick={() => onSeat(entry)}>
+                {t.seat}
               </Button>
-              <Button size="icon-sm" variant="ghost" aria-label={`Remove ${entry.guestName} from the waitlist`} onClick={() => onRemove(entry)}>
+              <Button size="icon" variant="ghost" aria-label={t.removeFromWaitlist(entry.guestName)} onClick={() => onRemove(entry)}>
                 <X />
               </Button>
             </li>
@@ -326,55 +325,55 @@ export function SeatPanel({
   onCancel: () => void;
   onWaitlist: () => void;
 }) {
-  const chosen = tables.find((t) => t.id === chosenId) ?? null;
+  const t = useMessages(floorMessages);
+  const chosen = tables.find((table) => table.id === chosenId) ?? null;
   const data = recommendation.kind === "ready" ? recommendation.data : null;
   const chosenOption = data?.options.find((o) => o.tableId === chosenId);
-  const title = party.kind === "walk_in" ? `Seat a walk-in party of ${party.size}` : `Seat ${party.name}, ${party.size}`;
+  const title = party.kind === "walk_in" ? t.seatWalkInTitle(party.size) : t.seatPartyTitle(party.name, party.size);
 
   return (
     <section aria-label={title} className="flex flex-col gap-4">
       <div className="flex items-start justify-between gap-3">
         <h2 className="text-[22px] leading-tight font-bold">{title}</h2>
-        <Button variant="ghost" size="sm" onClick={onCancel}>
-          Back
+        <Button variant="ghost" onClick={onCancel}>
+          {t.back}
         </Button>
       </div>
 
-      {party.kind === "walk_in" && <PartySizePicker value={party.size} onChange={onChangeSize} label="Walk-in party size" />}
+      {party.kind === "walk_in" && <PartySizePicker value={party.size} onChange={onChangeSize} label={t.walkInPartySize} />}
 
       {recommendation.kind === "loading" && (
         <p className="flex items-center gap-2 text-pencil">
-          <Spinner /> Finding the best table…
+          <Spinner /> {t.finding}
         </p>
       )}
       {recommendation.kind === "error" && <p className="text-grease">{recommendation.message}</p>}
 
       {data && data.best && (
         <div className="flex gap-3 rounded-[10px] border border-brass/50 bg-brass-tint/60 p-3">
-          <Sparkles className="mt-0.5 size-[18px] shrink-0 text-brass-ink" aria-hidden />
           <div className="flex flex-col gap-0.5">
-            <span className="font-semibold">Best table: {data.best.label}</span>
+            <span className="font-semibold">{t.bestTable(data.best.label)}</span>
             <span className="text-[13px] text-brass-ink">{data.best.reason}</span>
           </div>
         </div>
       )}
       {data && !data.best && data.options.length === 0 && (
         <div className="flex flex-col gap-3 rounded-[10px] border border-rule bg-card p-3">
-          <p>No table fits a party of {party.size} right now.</p>
+          <p>{t.noTableFits(party.size)}</p>
           {party.kind === "walk_in" && (
             <Button variant="outline" onClick={onWaitlist}>
-              Add them to the waitlist
+              {t.addThemToWaitlist}
             </Button>
           )}
         </div>
       )}
       {data && !data.best && data.options.length > 0 && (
-        <p className="text-pencil">No table is free for their whole meal. Pick one below; each shows what it would clash with.</p>
+        <p className="text-pencil">{t.noneForWholeMeal}</p>
       )}
 
       {data && data.options.length > 0 && (
         <div className="flex flex-col gap-2">
-          <span className="text-[13px] text-pencil">Or tap another table on the floor</span>
+          <span className="text-[13px] text-pencil">{t.orTapAnother}</span>
           <div className="flex flex-wrap gap-1.5">
             {data.options.map((option) => (
               <button
@@ -383,9 +382,9 @@ export function SeatPanel({
                 onClick={() => onChoose(option.tableId)}
                 aria-pressed={chosenId === option.tableId}
                 className={cn(
-                  "h-9 min-w-12 rounded-md border px-2.5 font-heading text-[15px] font-bold transition-colors duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/40",
+                  "h-10 min-w-12 rounded-md border px-2.5 font-heading text-[15px] font-bold transition-colors duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/40",
                   chosenId === option.tableId
-                    ? "border-brass bg-brass text-white"
+                    ? "border-brass-ink bg-brass-ink text-white"
                     : option.fits
                       ? "border-rule bg-card hover:border-brass"
                       : "border-dashed border-brass/70 bg-card text-brass-ink hover:border-brass",
@@ -408,9 +407,18 @@ export function SeatPanel({
       )}
 
       {chosen && (
-        <Button size="lg" disabled={submitting} onClick={() => onSeat(conflict !== null)} className="w-full">
+        <Button
+          size="lg"
+          disabled={submitting || recommendation.kind === "loading"}
+          onClick={() => onSeat(conflict !== null)}
+          className="w-full"
+        >
           {submitting && <Spinner />}
-          {conflict ? `Seat anyway at ${chosen.label}` : `Seat ${party.kind === "walk_in" ? "them" : party.name} at ${chosen.label}`}
+          {conflict
+            ? t.seatAnywayAt(chosen.label)
+            : party.kind === "walk_in"
+              ? t.seatThemAt(chosen.label)
+              : t.seatNameAt(party.name, chosen.label)}
         </Button>
       )}
     </section>
@@ -434,49 +442,55 @@ export function TablePanel({
   onReset: (table: TableView) => void;
   onSeatHere: (table: TableView) => void;
 }) {
+  const locale = useLocale();
+  const t = floorMessages[locale];
   const occupied = table.state === "seated" || table.state === "running_long";
   const over = occupied && table.party ? table.party.elapsedMin - table.party.expectedMin : 0;
   return (
-    <section aria-label={`Table ${table.label}`} className="flex flex-col gap-3 rounded-[10px] border border-rule bg-card p-4">
+    <section aria-label={t.tableAria(table.label)} className="flex flex-col gap-3 rounded-[10px] border border-rule bg-card p-4">
       <div className="flex items-start justify-between gap-2">
         <div className="flex flex-col">
           <h2 className="text-[22px] leading-tight font-bold">
-            {table.label} <span className="font-sans text-[15px] font-medium text-pencil">{table.seats} seats</span>
+            {table.label} <span className="font-sans text-[15px] font-medium text-pencil">{t.seats(table.seats)}</span>
           </h2>
           <span className={cn("text-[13px] font-semibold", over > 0 ? "text-grease" : "text-pencil")}>
-            {stateLabel(table.state)}
+            {t.state[table.state]}
           </span>
         </div>
-        <Button variant="ghost" size="icon-sm" aria-label="Close table details" onClick={onClose}>
+        <Button variant="ghost" size="icon" aria-label={t.closeTable} onClick={onClose}>
           <X />
         </Button>
       </div>
       {occupied && table.party && (
         <p className="tabular">
-          {table.party.name}, {table.party.size}. Seated {durationLabel(table.party.elapsedMin)} of an expected{" "}
-          {durationLabel(table.party.expectedMin)}
-          {over > 0 && <span className="text-grease">, {durationLabel(over)} over</span>}.
+          {t.seatedFor(
+            table.party.name,
+            table.party.size,
+            durationLabel(table.party.elapsedMin, locale),
+            durationLabel(table.party.expectedMin, locale),
+          )}
+          {over > 0 && <span className="text-grease">, {t.over(durationLabel(over, locale))}</span>}
         </p>
       )}
-      {table.state === "needs_reset" && <p>The last party has left. Reset the table to seat the next one.</p>}
+      {table.state === "needs_reset" && <p>{t.needsResetText}</p>}
       {table.next && (
         <p className="tabular text-[13px] text-brass-ink">
-          Next booking {table.next.time}: {table.next.name}, {table.next.size}
+          {t.nextBooking(table.next.time, table.next.name, table.next.size)}
         </p>
       )}
       {occupied && table.party && (
         <Button variant="outline" disabled={busy} onClick={() => onPartyLeft(table)}>
-          Party left
+          {t.partyLeft}
         </Button>
       )}
       {table.state === "needs_reset" && (
         <Button disabled={busy} onClick={() => onReset(table)}>
-          Table reset
+          {t.markReset}
         </Button>
       )}
       {(table.state === "free" || table.state === "reserved_soon") && (
         <Button disabled={busy} onClick={() => onSeatHere(table)}>
-          Seat a walk-in here
+          {t.seatWalkInHere}
         </Button>
       )}
     </section>

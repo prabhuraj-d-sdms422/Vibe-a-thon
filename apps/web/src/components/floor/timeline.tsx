@@ -1,6 +1,8 @@
 "use client";
 
 import { minutesOf } from "@/lib/dates";
+import { useMessages } from "@/lib/i18n";
+import { floorMessages } from "@/lib/i18n/messages/floor";
 import type { BookingView, FloorResponse, TableView } from "@/shared/contract";
 
 const WIDTH = 1000;
@@ -28,6 +30,7 @@ export function Timeline({
   floor: FloorResponse;
   onBookingClick: (booking: BookingView) => void;
 }) {
+  const t = useMessages(floorMessages);
   const now = minutesOf(floor.now.time);
   const open = minutesOf(floor.service.open);
   const close = minutesOf(floor.service.close);
@@ -41,7 +44,7 @@ export function Timeline({
   for (let h = Math.ceil(start / 60) * 60; h <= end; h += 60) hours.push(h);
 
   return (
-    <svg viewBox={`0 0 ${WIDTH} ${height}`} className="h-auto w-full" role="img" aria-label={describeDay(floor)}>
+    <svg viewBox={`0 0 ${WIDTH} ${height}`} className="h-auto w-full" role="img" aria-label={t.timelineAria(floor.bookings.filter((b) => b.status === "booked").length)}>
       <defs>
         <pattern id="tl-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <rect width="6" height="6" fill="#ffffff" />
@@ -51,7 +54,7 @@ export function Timeline({
       {hours.map((h) => (
         <g key={h} aria-hidden>
           <line x1={x(h)} x2={x(h)} y1={HEADER_H - 6} y2={height} stroke="var(--rule)" strokeWidth="1" />
-          {x(h) + 44 < WIDTH && (
+          {x(h) + 44 < WIDTH && !(inService && Math.abs(x(h) + 20 - x(now)) < 50) && (
             <text x={x(h) + 4} y={HEADER_H - 12} fontSize="12.5" fill="var(--pencil)" className="tabular">
               {`${String(h / 60).padStart(2, "0")}:00`}
             </text>
@@ -69,7 +72,7 @@ export function Timeline({
             <text x={42} y={y + ROW_H / 2 + 5} fontSize="12" fill="var(--pencil)" className="tabular">
               {table.seats}
             </text>
-            {barsFor(table, floor.bookings, now).map((bar) => {
+            {barsFor(table, floor.bookings, now, t.resetBar).map((bar) => {
               if (bar.to <= start || bar.from >= end) return null;
               const left = x(bar.from);
               const width = Math.max(x(bar.to) - left, 4);
@@ -82,7 +85,7 @@ export function Timeline({
                   key={bar.key}
                   role={clickable ? "button" : undefined}
                   tabIndex={clickable ? 0 : undefined}
-                  aria-label={clickable ? `Seat ${bar.label}` : undefined}
+                  aria-label={clickable ? t.seatBar(bar.label) : undefined}
                   className={clickable ? "cursor-pointer outline-none [&:focus-visible>rect]:stroke-[3]" : undefined}
                   onClick={clickable && bar.booking ? () => onBookingClick(bar.booking as BookingView) : undefined}
                   onKeyDown={
@@ -141,7 +144,7 @@ const BAR_STYLE: Record<Bar["kind"], { fill: string; stroke: string; text: strin
   reset: { fill: "url(#tl-hatch)", stroke: "var(--slate)", text: "var(--ink)" },
 };
 
-function barsFor(table: TableView, bookings: BookingView[], now: number): Bar[] {
+function barsFor(table: TableView, bookings: BookingView[], now: number, resetLabel: string): Bar[] {
   const bars: Bar[] = bookings
     .filter((b) => b.tableId === table.id && (b.status === "booked" || b.status === "completed"))
     .map((b) => {
@@ -167,12 +170,7 @@ function barsFor(table: TableView, bookings: BookingView[], now: number): Bar[] 
     });
   }
   if (table.state === "needs_reset") {
-    bars.push({ key: `${table.id}-reset`, from: now, to: now + 10, label: "Reset", kind: "reset" });
+    bars.push({ key: `${table.id}-reset`, from: now, to: now + 10, label: resetLabel, kind: "reset" });
   }
   return bars;
-}
-
-function describeDay(floor: FloorResponse): string {
-  const booked = floor.bookings.filter((b) => b.status === "booked").length;
-  return `Timeline of today by table from now to closing: ${booked} bookings still to arrive`;
 }

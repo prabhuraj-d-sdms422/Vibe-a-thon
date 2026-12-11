@@ -11,6 +11,7 @@ describe("calendar helpers", () => {
     expect(dayChipLabel("2026-12-11", "2026-12-11")).toEqual({ top: "Today", bottom: "11 Dec" });
     expect(dayChipLabel("2026-12-12", "2026-12-11").top).toBe("Tomorrow");
     expect(dayChipLabel("2026-12-13", "2026-12-11").top).toBe("Sun");
+    expect(dayChipLabel("2026-12-11", "2026-12-11", "hi").top).toBe("आज");
   });
 
   it("writes long dates without shifting the day", () => {
@@ -22,5 +23,6 @@ describe("calendar helpers", () => {
     expect(durationLabel(45)).toBe("45 min");
     expect(durationLabel(60)).toBe("1 h");
     expect(durationLabel(65)).toBe("1 h 05 min");
+    expect(durationLabel(65, "hi")).toBe("1 घंटे 05 मिनट");
   });
 });

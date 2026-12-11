@@ -3,22 +3,24 @@
 import type { KeyboardEvent } from "react";
 import { cn } from "@/lib/utils";
 import { minutesOf } from "@/lib/dates";
+import { useMessages, type Locale } from "@/lib/i18n";
+import { floorMessages } from "@/lib/i18n/messages/floor";
 import type { TableShape, TableState, TableView } from "@/shared/contract";
 
 export const VIEW_W = 1000;
 export const VIEW_H = 620;
 const TAG_LOOKAHEAD_MIN = 90;
 
-const STATE_STYLE: Record<TableState, { fill: string; stroke: string; text: string; label: string }> = {
-  free: { fill: "#ffffff", stroke: "var(--ink)", text: "var(--ink)", label: "Free" },
-  reserved_soon: { fill: "var(--brass-tint)", stroke: "var(--brass)", text: "var(--brass-ink)", label: "Reserved soon" },
-  seated: { fill: "var(--seated-tint)", stroke: "var(--bottle)", text: "var(--bottle)", label: "Seated" },
-  running_long: { fill: "#f7e2df", stroke: "var(--grease)", text: "var(--grease)", label: "Running long" },
-  needs_reset: { fill: "url(#reset-hatch)", stroke: "var(--slate)", text: "var(--ink)", label: "Needs reset" },
+const STATE_STYLE: Record<TableState, { fill: string; stroke: string; text: string }> = {
+  free: { fill: "#ffffff", stroke: "var(--ink)", text: "var(--ink)" },
+  reserved_soon: { fill: "var(--brass-tint)", stroke: "var(--brass)", text: "var(--brass-ink)" },
+  seated: { fill: "var(--seated-tint)", stroke: "var(--bottle)", text: "var(--bottle)" },
+  running_long: { fill: "#f7e2df", stroke: "var(--grease)", text: "var(--grease)" },
+  needs_reset: { fill: "url(#reset-hatch)", stroke: "var(--slate)", text: "var(--ink)" },
 };
 
 export const LEGEND: TableState[] = ["free", "reserved_soon", "seated", "running_long", "needs_reset"];
-export const stateLabel = (state: TableState) => STATE_STYLE[state].label;
+export const stateLabel = (state: TableState, locale: Locale = "en") => floorMessages[locale].state[state];
 
 export type SeatingHighlight = {
   /** Tables the party could be seated at; all others fade back. */
@@ -36,12 +38,13 @@ type Props = {
 };
 
 export function FloorPlan({ tables, nowTime, selectedId, highlight, onTableClick }: Props) {
+  const t = useMessages(floorMessages);
   return (
     <svg
       viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
       className="h-auto w-full select-none"
       role="group"
-      aria-label="Dining room floor plan"
+      aria-label={t.floorPlan}
     >
       <defs>
         <pattern id="reset-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -49,13 +52,23 @@ export function FloorPlan({ tables, nowTime, selectedId, highlight, onTableClick
           <line x1="0" y1="0" x2="0" y2="8" stroke="var(--slate)" strokeWidth="2.2" opacity="0.45" />
         </pattern>
       </defs>
-      <Room />
+      <Room t={t} />
       {tables.map((table) => (
         <TableMark
           key={table.id}
           table={table}
           nowTime={nowTime}
           selected={selectedId === table.id}
+          t={t}
+          availability={
+            highlight === null
+              ? null
+              : highlight.recommendedId === table.id
+                ? t.ourPick
+                : highlight.candidates.has(table.id)
+                  ? t.available
+                  : t.notAvailable
+          }
           dimmed={highlight !== null && !highlight.candidates.has(table.id)}
           recommended={highlight?.recommendedId === table.id}
           chosen={highlight?.chosenId === table.id}
@@ -66,23 +79,27 @@ export function FloorPlan({ tables, nowTime, selectedId, highlight, onTableClick
   );
 }
 
-function Room() {
+type FloorText = (typeof floorMessages)["en"];
+
+function Room({ t }: { t: FloorText }) {
   return (
     <g aria-hidden>
       <rect x="20" y="14" width="960" height="592" rx="16" fill="none" stroke="var(--rule)" strokeWidth="2" />
       {/* Window wall */}
       <line x1="60" y1="14" x2="700" y2="14" stroke="var(--pencil)" strokeWidth="5" strokeLinecap="round" opacity="0.5" />
-      <text x="704" y="34" fontSize="13" fill="var(--pencil)">Windows</text>
+      <text x="704" y="34" fontSize="13" fill="var(--pencil)">{t.windows}</text>
       {/* Entrance gap and host stand */}
       <line x1="860" y1="606" x2="960" y2="606" stroke="var(--laminate)" strokeWidth="6" />
-      <text x="866" y="594" fontSize="13" fill="var(--pencil)">Entrance</text>
-      <text x="886" y="40" fontSize="13" fill="var(--pencil)">Kitchen</text>
+      <text x="866" y="594" fontSize="13" fill="var(--pencil)">{t.entrance}</text>
+      <text x="886" y="40" fontSize="13" fill="var(--pencil)">{t.kitchen}</text>
     </g>
   );
 }
 
 function TableMark({
   table,
+  t,
+  availability,
   nowTime,
   selected,
   dimmed,
@@ -91,6 +108,9 @@ function TableMark({
   onActivate,
 }: {
   table: TableView;
+  t: FloorText;
+  /** "available", "not available" or "our pick" while a party is being seated; null otherwise. */
+  availability: string | null;
   nowTime: string;
   selected: boolean;
   dimmed: boolean;
@@ -117,7 +137,7 @@ function TableMark({
     <g
       role="button"
       tabIndex={dimmed ? -1 : 0}
-      aria-label={describe(table)}
+      aria-label={[describe(table, t), availability].filter(Boolean).join(", ")}
       aria-pressed={selected || chosen}
       onClick={dimmed ? undefined : onActivate}
       onKeyDown={dimmed ? undefined : onKeyDown}
@@ -127,6 +147,17 @@ function TableMark({
       )}
     >
       <Chairs shape={table.shape} x={x} y={y} w={w} h={h} seats={table.seats} />
+      <ShapeOutline
+        shape={table.shape}
+        x={x}
+        y={y}
+        w={w}
+        h={h}
+        offset={18}
+        stroke="var(--ink)"
+        strokeWidth={2.5}
+        className="opacity-0 group-focus-visible:opacity-100"
+      />
       {(recommended || chosen) && (
         <ShapeOutline
           shape={table.shape}
@@ -186,27 +217,31 @@ function TableMark({
         {table.label}
       </text>
       <text x={cx} y={cy + (table.shape === "round" ? 20 : 18)} textAnchor="middle" fontSize="12.5" fill="var(--pencil)" className="tabular">
-        {subLabel(table)}
+        {subLabel(table, t)}
       </text>
       {showTag && table.next && <BookingTag table={table} soon={table.state === "reserved_soon"} />}
     </g>
   );
 }
 
-function subLabel(table: TableView): string {
+/** Under the table label: time left (or over) for a seated party, else the seat count. Short form on small tables. */
+function subLabel(table: TableView, t: FloorText): string {
   if ((table.state === "seated" || table.state === "running_long") && table.party) {
-    return `${table.party.elapsedMin}/${table.party.expectedMin} min`;
+    const left = table.party.expectedMin - table.party.elapsedMin;
+    const short = table.shape === "round" || table.w < 100;
+    if (left >= 0) return short ? t.shortLeft(left) : t.minLeft(left);
+    return short ? t.shortOver(-left) : t.minOver(-left);
   }
-  if (table.state === "needs_reset") return "reset";
-  return `${table.seats} seats`;
+  if (table.state === "needs_reset") return t.resetShort;
+  return t.seats(table.seats);
 }
 
-function describe(table: TableView): string {
-  const parts = [`Table ${table.label}`, `${table.seats} seats`, STATE_STYLE[table.state].label];
+function describe(table: TableView, t: FloorText): string {
+  const parts = [t.describeTable(table.label, table.seats, t.state[table.state])];
   if (table.party && table.state !== "needs_reset") {
-    parts.push(`${table.party.name}, party of ${table.party.size}, ${table.party.elapsedMin} of ${table.party.expectedMin} minutes`);
+    parts.push(t.describeParty(table.party.name, table.party.size, table.party.elapsedMin, table.party.expectedMin));
   }
-  if (table.next) parts.push(`next booking ${table.next.time} ${table.next.name}, ${table.next.size}`);
+  if (table.next) parts.push(t.describeNext(table.next.time, table.next.name, table.next.size));
   return parts.join(", ");
 }
 
@@ -225,8 +260,8 @@ function BookingTag({ table, soon }: { table: TableView; soon: boolean }) {
         width={width}
         height={24}
         rx={5}
-        fill={soon ? "var(--brass)" : "#ffffff"}
-        stroke="var(--brass)"
+        fill={soon ? "var(--brass-ink)" : "#ffffff"}
+        stroke={soon ? "var(--brass-ink)" : "var(--brass)"}
         strokeWidth="1.5"
       />
       <text x={cx} y={tagY + 16.5} textAnchor="middle" fontSize="13" fontWeight={600} fill={soon ? "#ffffff" : "var(--brass-ink)"} className="tabular">

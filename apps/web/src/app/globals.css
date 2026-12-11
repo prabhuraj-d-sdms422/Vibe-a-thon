@@ -5,9 +5,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-figtree);
-  --font-mono: var(--font-figtree);
-  --font-heading: var(--font-bricolage);
+  --font-sans: var(--font-figtree), var(--font-devanagari), sans-serif;
+  --font-mono: var(--font-figtree), var(--font-devanagari), sans-serif;
+  --font-heading: var(--font-bricolage), var(--font-devanagari), sans-serif;
   --color-laminate: var(--laminate);
   --color-ink: var(--ink);
   --color-pencil: var(--pencil);
@@ -112,10 +112,10 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-size: 15px;
   }
   html {
     @apply font-sans;
-    font-size: 15px;
   }
   h1,
   h2,
