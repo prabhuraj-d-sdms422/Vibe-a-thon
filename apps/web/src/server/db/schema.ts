@@ -76,3 +76,17 @@ export type DiningTable = typeof diningTables.$inferSelect;
 export type Reservation = typeof reservations.$inferSelect;
 export type Seating = typeof seatings.$inferSelect;
 export type WaitlistEntry = typeof waitlist.$inferSelect;
+
+export const reviews = sqliteTable(
+  "reviews",
+  {
+    id: text("id").primaryKey(),
+    guestName: text("guest_name").notNull(),
+    rating: integer("rating").notNull(),
+    comment: text("comment").notNull().default(""),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => [index("reviews_created_idx").on(t.createdAt)],
+);
+
+export type Review = typeof reviews.$inferSelect;

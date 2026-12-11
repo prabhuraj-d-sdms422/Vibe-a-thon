@@ -4,6 +4,9 @@ import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BookExperience } from "@/components/book/book-experience";
 import { BookTitle, RestaurantIntro } from "@/components/book/restaurant-intro";
+import { Gallery } from "@/components/restaurant/gallery";
+import { ChefsSpecials, Menu } from "@/components/restaurant/menu";
+import { Reviews } from "@/components/restaurant/reviews";
 import { getNow } from "@/server/core/clock";
 import { toHHMM } from "@/server/core/time";
 
@@ -26,16 +29,26 @@ function FormSkeleton() {
   );
 }
 
+/**
+ * The guest's page: the restaurant (intro, photos, chef's specials, menu, reviews) on the left,
+ * the booking form on the right. On a phone the form comes right after the intro.
+ */
 export default function BookPage() {
   return (
-    <main className="mx-auto grid w-full max-w-[1120px] flex-1 grid-cols-[minmax(0,1fr)] gap-10 px-5 py-8 pb-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,600px)] lg:gap-16 md:py-12">
+    <main className="mx-auto grid w-full max-w-[1120px] flex-1 grid-cols-[minmax(0,1fr)] gap-10 px-5 py-8 pb-24 md:py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,600px)] lg:gap-x-16">
       <RestaurantIntro />
-      <section className="rounded-2xl border border-rule bg-card p-5 shadow-[0_1px_0_rgba(22,35,45,0.04)] sm:p-8">
+      <section className="self-start rounded-2xl border border-rule bg-card p-5 shadow-[0_1px_0_rgba(22,35,45,0.04)] sm:p-8 lg:col-start-2 lg:row-span-2 lg:row-start-1">
         <BookTitle />
         <Suspense fallback={<FormSkeleton />}>
           <LiveBooking />
         </Suspense>
       </section>
+      <div className="flex min-w-0 flex-col gap-12 lg:col-start-1 lg:row-start-2">
+        <Gallery />
+        <ChefsSpecials />
+        <Menu />
+        <Reviews />
+      </div>
     </main>
   );
 }
