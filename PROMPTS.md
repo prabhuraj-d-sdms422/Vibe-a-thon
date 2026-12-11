@@ -422,3 +422,11 @@ Every prompt typed into Claude Code while building this project, in order. Captu
 ## Prompt 22 — 2026-12-11 17:51:27 IST
 
 > push
+
+## Prompt 23 — 2026-12-11 17:52:36 IST
+
+> give me a 90 second demo script for judges,include tech stack and everything , also do we have db ??
+
+## Prompt 24 — 2026-12-11 17:54:50 IST
+
+> add real pictures of some restraunts and dishes on booking page
