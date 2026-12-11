@@ -4,8 +4,6 @@ import type { TableState } from "@/shared/contract";
 type Floor = {
   seatsFilled: (seated: number, total: number) => string;
   offline: string;
-  guestPage: string;
-  newBooking: string;
   seatWalkIn: string;
   view: string;
   floor: string;
@@ -102,8 +100,6 @@ export const floorMessages: Messages<Floor> = {
   en: {
     seatsFilled: (seated, total) => `${seated} of ${total} seats filled`,
     offline: "Offline: showing the floor from the last update.",
-    guestPage: "Guest booking page",
-    newBooking: "New booking",
     seatWalkIn: "Seat a walk-in",
     view: "View",
     floor: "Floor",
@@ -208,8 +204,6 @@ export const floorMessages: Messages<Floor> = {
   hi: {
     seatsFilled: (seated, total) => `${total} में से ${seated} सीटें भरी हैं`,
     offline: "ऑफ़लाइन: पिछली अपडेट वाला फ़्लोर दिख रहा है।",
-    guestPage: "मेहमानों का बुकिंग पेज",
-    newBooking: "नई बुकिंग",
     seatWalkIn: "वॉक-इन बिठाएँ",
     view: "व्यू",
     floor: "फ़्लोर",

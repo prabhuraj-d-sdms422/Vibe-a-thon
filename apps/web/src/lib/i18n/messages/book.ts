@@ -63,7 +63,8 @@ type BookMessages = {
   stepOf: (n: number, total: number) => string;
   changeAria: (what: string) => string;
   moreDates: string;
-  continue: string;
+  back: string;
+  next: string;
   addNote: string;
   otherDay: string;
   bestTableShort: string;
@@ -142,7 +143,8 @@ export const bookMessages: Messages<BookMessages> = {
     stepOf: (n, total) => `Step ${n} of ${total}`,
     changeAria: (what) => `Change: ${what}`,
     moreDates: "Show more dates",
-    continue: "Continue",
+    back: "Back",
+    next: "Next",
     addNote: "Add a note (allergies, a birthday…)",
     otherDay: "Choose another day",
     bestTableShort: "Best table",
@@ -219,7 +221,8 @@ export const bookMessages: Messages<BookMessages> = {
     stepOf: (n, total) => `चरण ${n} / ${total}`,
     changeAria: (what) => `बदलें: ${what}`,
     moreDates: "और तारीखें दिखाएँ",
-    continue: "आगे बढ़ें",
+    back: "पीछे",
+    next: "आगे",
     addNote: "नोट जोड़ें (एलर्जी, जन्मदिन…)",
     otherDay: "दूसरा दिन चुनें",
     bestTableShort: "सबसे अच्छी टेबल",

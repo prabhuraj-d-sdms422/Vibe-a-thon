@@ -1,9 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useRef, useState } from "react";
-import Link from "next/link";
-import { CalendarPlus, ExternalLink, UserRoundPlus } from "lucide-react";
-import { BookingForm } from "@/components/book/booking-form";
+import { UserRoundPlus } from "lucide-react";
 import { FloorPlan, LEGEND, type SeatingHighlight } from "@/components/floor/floor-plan";
 import { Timeline } from "@/components/floor/timeline";
 import {
@@ -17,7 +15,6 @@ import {
 } from "@/components/floor/rail-panels";
 import { StaffNav } from "@/components/staff-nav";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/components/ui/toast";
@@ -59,7 +56,6 @@ export function HostStand() {
   const [chosenId, setChosenId] = useState<number | null>(null);
   const [conflict, setConflict] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [bookingOpen, setBookingOpen] = useState(false);
   const [view, setView] = useState<"floor" | "timeline">("floor");
   const railRef = useRef<HTMLDivElement>(null);
   const recommendationSeq = useRef(0);
@@ -198,16 +194,6 @@ export function HostStand() {
             {t.offline}
           </span>
         )}
-        <Link
-          href="/book"
-          target="_blank"
-          className="hidden items-center gap-1.5 rounded-md px-2 text-[13px] text-pencil underline-offset-4 hover:text-ink hover:underline xl:inline-flex"
-        >
-          {t.guestPage} <ExternalLink className="size-3.5" aria-hidden />
-        </Link>
-        <Button variant="outline" onClick={() => setBookingOpen(true)} aria-label={t.newBooking}>
-          <CalendarPlus /> <span className="max-sm:sr-only">{t.newBooking}</span>
-        </Button>
         <Button
           onClick={() => startSeating({ kind: "walk_in", name: WALK_IN_NAME, size: 2 })}
           aria-label={t.seatWalkIn}
@@ -401,23 +387,6 @@ export function HostStand() {
           )}
         </aside>
       </div>
-
-      <Sheet
-        open={bookingOpen}
-        onOpenChange={(open) => {
-          setBookingOpen(open);
-          if (!open) void refresh();
-        }}
-      >
-        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-[560px]">
-          <SheetHeader className="px-6 pt-6">
-            <SheetTitle className="text-[22px] font-bold">{t.newBooking}</SheetTitle>
-          </SheetHeader>
-          <div className="px-6 pb-8">
-            <BookingForm today={floor.now.date} nowTime={floor.now.time} />
-          </div>
-        </SheetContent>
-      </Sheet>
     </div>
   );
 }

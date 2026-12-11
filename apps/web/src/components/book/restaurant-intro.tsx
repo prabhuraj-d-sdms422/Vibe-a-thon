@@ -9,7 +9,7 @@ import { bookMessages } from "@/lib/i18n/messages/book";
 export function RestaurantIntro() {
   const t = useMessages(bookMessages);
   return (
-    <section className="flex flex-col gap-5 lg:sticky lg:top-12 lg:self-start">
+    <section className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href="/book" className="font-heading text-[32px] leading-[1.05] font-bold text-bottle lg:text-[46px]">
           Juniper Table
@@ -29,7 +29,6 @@ export function RestaurantIntro() {
         <dt>{t.address}</dt>
         <dd className="text-ink">{t.addressValue}</dd>
       </dl>
-      <p className="mt-auto hidden text-[14px] text-pencil lg:block">{t.byline}</p>
     </section>
   );
 }

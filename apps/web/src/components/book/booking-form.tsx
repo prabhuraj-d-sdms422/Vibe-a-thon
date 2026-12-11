@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Download } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -311,6 +311,7 @@ export function BookingForm({ today, nowTime, preset }: { today: string; nowTime
               {RESTAURANT_PHONE}
             </a>
           </p>
+          <StepNav backLabel={t.back} next={<NextButton label={t.next} onClick={() => goTo(2)} />} />
         </div>
       )}
 
@@ -337,6 +338,7 @@ export function BookingForm({ today, nowTime, preset }: { today: string; nowTime
               {t.moreDates}
             </Button>
           )}
+          <StepNav backLabel={t.back} onBack={() => goTo(1)} next={<NextButton label={t.next} onClick={() => chooseDay(date)} />} />
         </div>
       )}
 
@@ -393,6 +395,11 @@ export function BookingForm({ today, nowTime, preset }: { today: string; nowTime
               </div>
             </>
           )}
+          <StepNav
+            backLabel={t.back}
+            onBack={() => goTo(2)}
+            next={<NextButton label={t.next} disabled={!time} onClick={() => time && chooseTime(time)} />}
+          />
         </div>
       )}
 
@@ -424,9 +431,7 @@ export function BookingForm({ today, nowTime, preset }: { today: string; nowTime
             />
           )}
           {formError && <FormError message={formError} />}
-          <Button type="button" size="lg" className="h-14 w-full text-[17px]" onClick={confirmSeat}>
-            {t.continue}
-          </Button>
+          <StepNav backLabel={t.back} onBack={() => goTo(3)} next={<NextButton label={t.next} onClick={confirmSeat} />} />
         </div>
       )}
 
@@ -485,15 +490,53 @@ export function BookingForm({ today, nowTime, preset }: { today: string; nowTime
             </Button>
           )}
           {formError && <FormError message={formError} />}
-          <Button type="submit" size="lg" disabled={submitting} className="h-14 w-full text-[17px]">
-            {submitting && <Spinner />}
-            {chosenTable && seatMode === "map"
-              ? t.bookTableButton(party, time, chosenTable.label)
-              : t.bookButton(party, time)}
-          </Button>
+          <StepNav
+            backLabel={t.back}
+            onBack={() => goTo(4)}
+            next={
+              <Button type="submit" size="lg" disabled={submitting} className="h-14 flex-1 text-[17px]">
+                {submitting && <Spinner />}
+                {chosenTable && seatMode === "map"
+                  ? t.bookTableButton(party, time, chosenTable.label)
+                  : t.bookButton(party, time)}
+              </Button>
+            }
+          />
         </div>
       )}
     </form>
+  );
+}
+
+/** Back and Next under every question, for guests who prefer buttons to tapping an answer. */
+function StepNav({
+  backLabel,
+  onBack,
+  next,
+}: {
+  backLabel: string;
+  onBack?: () => void;
+  next?: React.ReactNode;
+}) {
+  return (
+    <div className="flex gap-3">
+      {onBack && (
+        <Button type="button" variant="outline" size="lg" className="h-14 min-w-28 text-[17px]" onClick={onBack}>
+          <ChevronLeft className="size-5" aria-hidden />
+          {backLabel}
+        </Button>
+      )}
+      {next}
+    </div>
+  );
+}
+
+function NextButton({ label, onClick, disabled }: { label: string; onClick: () => void; disabled?: boolean }) {
+  return (
+    <Button type="button" size="lg" disabled={disabled} className="h-14 flex-1 text-[17px]" onClick={onClick}>
+      {label}
+      <ChevronRight className="size-5" aria-hidden />
+    </Button>
   );
 }
 
