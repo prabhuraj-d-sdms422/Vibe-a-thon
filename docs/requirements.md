@@ -72,6 +72,10 @@ Statement: "improve restaurant **table reservations** and **seating management**
 - **"Improve"** is read as: fewer double bookings, better table fit, faster seating decisions and accurate walk-in quotes, not as analytics or marketing.
 - **Data is synthetic**, seeded relative to the current time so the floor is alive whenever the app is opened.
 
+## Added at the product owner's request (17:00)
+
+After the first ship-check the product owner asked for: an interface that non-technical and older guests can use, English and Hindi, a manager dashboard, an AI assistant for guests and staff (models via OpenRouter), and seat-map selection like cinema booking. Built as: larger controls and text with one question per step; a language toggle on every screen; `/manager` "Today at a glance"; "Ask Floorbook" with read-only tools whose booking proposals the guest confirms; and "Choose on the map" on `/book`, re-checked in the booking transaction. Roles: guest, host, manager (no sign-in yet, see README limitations).
+
 ## Out of scope
 
 - Deposits, payments, cancellation fees
