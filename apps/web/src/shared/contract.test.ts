@@ -21,6 +21,8 @@ describe("request contract", () => {
     expect(createReservationBody.safeParse({ ...valid, partySize: 9 }).success).toBe(false);
     expect(createReservationBody.safeParse({ ...valid, time: "25:00" }).success).toBe(false);
     expect(createReservationBody.safeParse({ ...valid, phone: "call me" }).success).toBe(false);
+    expect(createReservationBody.safeParse({ ...valid, phone: "-------" }).success).toBe(false);
+    expect(createReservationBody.safeParse({ ...valid, phone: "+91 98200 12345 678 90" }).success).toBe(false);
     expect(createWaitlistBody.safeParse({ guestName: "Rao", phone: "+91 98200 12345", partySize: "3" }).success).toBe(true);
   });
 });

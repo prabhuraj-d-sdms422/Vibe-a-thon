@@ -155,7 +155,7 @@ function seedWaitlist(tx: Executor, ctx: Ctx, baseMs: number): void {
       })
       .run();
   }
-  const queue = waitingQueue(tx);
+  const queue = waitingQueue(tx, ctx.now);
   const quotes = quoteQueue(loadDay(tx, ctx.now.date, ctx.now), queue, ctx);
   for (const e of queue) {
     tx.update(waitlist).set({ quotedMin: quotes.get(e.id) ?? null }).where(eq(waitlist.id, e.id)).run();

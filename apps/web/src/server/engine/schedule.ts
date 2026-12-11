@@ -71,6 +71,17 @@ export function assignTable(
   return best ? { table: best.table, reason: freeReason(best.table, busy, startMin) } : null;
 }
 
+/** Every table, and whether this party could have it from `startMin` (the guest's table map). */
+export function tableChoices<T extends TableSpec>(
+  tables: T[],
+  busy: Interval[],
+  party: number,
+  startMin: number,
+): { table: T; available: boolean }[] {
+  const end = startMin + expectedMinutes(party);
+  return tables.map((table) => ({ table, available: fits(table, party) && isFree(busy, table.id, startMin, end) }));
+}
+
 /** Bookable times for a party; when `nowMin` is given (today) earlier times are unavailable. */
 export function availability(
   tables: TableSpec[],

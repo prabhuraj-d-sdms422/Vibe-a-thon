@@ -23,7 +23,11 @@ const guestName = z
 const phone = z
   .string()
   .trim()
-  .regex(/^\+?[0-9 ()-]{7,20}$/, "Enter a phone number with 7 to 15 digits");
+  .regex(/^\+?[0-9 ()-]{7,20}$/, "Enter a phone number with 7 to 15 digits")
+  .refine((value) => {
+    const digits = value.replace(/\D/g, "").length;
+    return digits >= 7 && digits <= 15;
+  }, "Enter a phone number with 7 to 15 digits");
 
 export const availabilityQuery = z.object({ date, party: partySize });
 
@@ -34,7 +38,11 @@ export const createReservationBody = z.object({
   date,
   time,
   notes: z.string().trim().max(280, "Keep notes under 280 characters").optional().default(""),
+  /** A table the guest picked on the map; omitted means "best available". */
+  tableId: z.coerce.number().int().positive().optional(),
 });
+
+export const tableChoicesQuery = z.object({ date, time, party: partySize });
 
 export const updateReservationBody = z.object({
   status: z.enum(["cancelled", "no_show"]),
@@ -63,6 +71,7 @@ export type CreateSeatingBody = z.input<typeof createSeatingBody>;
 export type CreateWaitlistBody = z.infer<typeof createWaitlistBody>;
 
 export type TableShape = "round" | "square" | "booth" | "long";
+export type TableZone = "window" | "main" | "booth";
 export type TableState = "free" | "reserved_soon" | "seated" | "running_long" | "needs_reset";
 export type ReservationStatus = "booked" | "seated" | "completed" | "cancelled" | "no_show";
 
@@ -82,6 +91,28 @@ export type ReservationView = {
   status: ReservationStatus;
 };
 export type CreateReservationResponse = { reservation: ReservationView };
+
+/** One table on the guest's map: where it is and whether this party can have it at this time. */
+export type TableChoice = {
+  id: number;
+  label: string;
+  seats: number;
+  shape: TableShape;
+  zone: TableZone;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  available: boolean;
+};
+export type TableChoicesResponse = {
+  date: string;
+  time: string;
+  party: number;
+  /** The table "best available" would give this party, or null when none fits. */
+  bestTableId: number | null;
+  tables: TableChoice[];
+};
 
 export type TableView = {
   id: number;
