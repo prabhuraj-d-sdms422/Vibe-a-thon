@@ -418,3 +418,7 @@ Every prompt typed into Claude Code while building this project, in order. Captu
 >   - **Screenshots at 1440 and 390 wide look right:** one large dining-room tile and three small ones with captions, the specials on a brass-tint panel, and menu rows with name left and price right (₹ 520 style) above hairline rules.
 >   - **After the screenshots:** I moved the dining-room lamps between the windows; lint and typecheck were re-run after that, but the screenshots were not retaken.
 > </agent-message>
+
+## Prompt 22 — 2026-12-11 17:51:27 IST
+
+> push
