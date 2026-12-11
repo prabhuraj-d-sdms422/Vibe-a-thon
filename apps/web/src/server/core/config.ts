@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+/** Fast, cheap and reliable at tool calling; override with OPENROUTER_MODEL. */
+export const DEFAULT_OPENROUTER_MODEL = "anthropic/claude-haiku-5.5";
+
 const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "must be HH:MM");
 
 const timeZone = z.string().refine((tz) => {
@@ -18,6 +21,18 @@ const configSchema = z.object({
   LAST_SEATING: hhmm.default("21:45"),
   CLOSE_TIME: hhmm.default("23:00"),
   BOOKING_HORIZON_DAYS: z.coerce.number().int().min(1).max(365).default(30),
+  /** Optional: without it the assistant reports that it is off and everything else works. */
+  OPENROUTER_API_KEY: z
+    .string()
+    .trim()
+    .optional()
+    .transform((key) => key || undefined),
+  OPENROUTER_MODEL: z
+    .string()
+    .trim()
+    .regex(/^[\w.:~/-]{0,100}$/, "must be an OpenRouter model id such as anthropic/claude-haiku-5.5")
+    .optional()
+    .transform((model) => model || DEFAULT_OPENROUTER_MODEL),
 });
 
 export type Config = z.infer<typeof configSchema>;

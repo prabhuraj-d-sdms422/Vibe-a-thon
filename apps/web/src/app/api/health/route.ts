@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { connection } from "next/server";
 import { getNow } from "@/server/core/clock";
+import { getConfig } from "@/server/core/config";
 import { handle, json } from "@/server/core/errors";
 import { log } from "@/server/core/logger";
 import { toHHMM } from "@/server/core/time";
@@ -20,5 +21,9 @@ export const GET = handle(async () => {
   await connection();
   const db = databaseReachable();
   const now = getNow();
-  return json({ status: db ? "ok" : "degraded", db, now: `${now.date}T${toHHMM(now.minutes)}` }, db ? 200 : 503);
+  const ai_configured = Boolean(getConfig().OPENROUTER_API_KEY);
+  return json(
+    { status: db ? "ok" : "degraded", db, ai_configured, now: `${now.date}T${toHHMM(now.minutes)}` },
+    db ? 200 : 503,
+  );
 });
