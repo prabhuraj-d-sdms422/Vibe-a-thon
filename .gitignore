@@ -38,3 +38,6 @@ Thumbs.db
 
 # Claude Code: personal settings stay local
 .claude/settings.local.json
+
+# Floorbook SQLite database (with WAL and SHM files)
+apps/web/data/
