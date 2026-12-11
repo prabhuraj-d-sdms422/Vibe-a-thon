@@ -352,3 +352,11 @@ Every prompt typed into Claude Code while building this project, in order. Captu
 >   
 >   **Main thread still to do:** screenshot the host stand at 1440 and 390 px in both languages, mainly to check the header wraps cleanly in Hindi, then commit.
 > </agent-message>
+
+## Prompt 13 — 2026-12-11 17:23:06 IST
+
+> where to put key, where is .env
+
+## Prompt 14 — 2026-12-11 17:24:27 IST
+
+> added

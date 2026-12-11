@@ -41,3 +41,7 @@ Thumbs.db
 
 # Floorbook SQLite database (with WAL and SHM files)
 apps/web/data/
+
+# Editor swap and lock files (nano/vim), e.g. ..env.swp next to .env
+*.swp
+*.swo
