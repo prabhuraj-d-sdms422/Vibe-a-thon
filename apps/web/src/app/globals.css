@@ -1,0 +1,162 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-figtree);
+  --font-mono: var(--font-figtree);
+  --font-heading: var(--font-bricolage);
+  --color-laminate: var(--laminate);
+  --color-ink: var(--ink);
+  --color-pencil: var(--pencil);
+  --color-rule: var(--rule);
+  --color-bottle: var(--bottle);
+  --color-brass: var(--brass);
+  --color-brass-ink: var(--brass-ink);
+  --color-brass-tint: var(--brass-tint);
+  --color-grease: var(--grease);
+  --color-slate: var(--slate);
+  --color-seated-tint: var(--seated-tint);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  /* Floorbook palette: laminated floor chart, bottle-green book, brass markers, grease pencil (docs/design.md) */
+  --laminate: #eef2f0;
+  --ink: #16232d;
+  --pencil: #55626c;
+  --rule: #d3dbd7;
+  --bottle: #1d5a48;
+  --bottle-hover: #174a3b;
+  --brass: #b27c25;
+  --brass-ink: #875d14;
+  --brass-tint: #f6ead3;
+  --grease: #b1261f;
+  --slate: #7c8894;
+  --seated-tint: #dcebe4;
+
+  --background: var(--laminate);
+  --foreground: var(--ink);
+  --card: #ffffff;
+  --card-foreground: var(--ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--ink);
+  --primary: var(--bottle);
+  --primary-foreground: #ffffff;
+  --secondary: #e2e9e5;
+  --secondary-foreground: var(--ink);
+  --muted: #e4eae7;
+  --muted-foreground: var(--pencil);
+  --accent: var(--brass-tint);
+  --accent-foreground: var(--brass-ink);
+  --destructive: var(--grease);
+  --border: var(--rule);
+  --input: #c3cdc8;
+  --ring: var(--bottle);
+  --chart-1: var(--bottle);
+  --chart-2: var(--brass);
+  --chart-3: var(--grease);
+  --chart-4: var(--slate);
+  --chart-5: var(--pencil);
+  --radius: 0.375rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--bottle);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--muted);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--rule);
+  --sidebar-ring: var(--bottle);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+    font-size: 15px;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading;
+    letter-spacing: -0.01em;
+  }
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The floor chart's printed dot grid */
+.floor-grid {
+  background-color: #f7f9f8;
+  background-image: radial-gradient(circle, #c9d3ce 1px, transparent 1.2px);
+  background-size: 20px 20px;
+}
+
+/* Seating: the recommended table's brass halo pulses once, then holds */
+@keyframes halo {
+  0% { opacity: 0; stroke-width: 14; }
+  45% { opacity: 1; stroke-width: 6; }
+  70% { opacity: 0.55; }
+  100% { opacity: 1; stroke-width: 4; }
+}
+.animate-halo { animation: halo 900ms ease-out both; }
+
+/* A newly seated table's turn ring draws from 12 o'clock to its progress */
+@keyframes ring-draw {
+  from { stroke-dasharray: 0 100; }
+}
+.animate-ring-draw { animation: ring-draw 600ms ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

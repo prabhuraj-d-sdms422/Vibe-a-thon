@@ -1,0 +1,10 @@
+{
+  "name": "floorbook",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix apps/web run dev",
+    "setup": "npm --prefix apps/web install",
+    "lint": "npm --prefix apps/web run lint",
+    "test": "npm --prefix apps/web exec -- vitest run --passWithNoTests"
+  }
+}
