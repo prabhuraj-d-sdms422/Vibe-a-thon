@@ -41,6 +41,7 @@ export function toBookingView(r: Reservation, tableLabel: string, now: Now): Boo
     tableId: r.tableId,
     tableLabel,
     status: r.status,
+    durationMin: r.durationMin,
     late: r.status === "booked" && r.date === now.date && now.minutes >= r.startMin + LATE_AFTER_MIN,
   };
 }

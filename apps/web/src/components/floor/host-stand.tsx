@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CalendarPlus, ExternalLink, UserRoundPlus } from "lucide-react";
 import { BookingForm } from "@/components/book/booking-form";
 import { FloorPlan, LEGEND, stateLabel, type SeatingHighlight } from "@/components/floor/floor-plan";
+import { Timeline } from "@/components/floor/timeline";
 import {
   BookingsList,
   quoteLabel,
@@ -50,6 +51,7 @@ export function HostStand() {
   const [conflict, setConflict] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [bookingOpen, setBookingOpen] = useState(false);
+  const [view, setView] = useState<"floor" | "timeline">("floor");
   const railRef = useRef<HTMLDivElement>(null);
 
   const loadRecommendation = useCallback(async (party: PendingParty, preferTableId?: number) => {
@@ -69,6 +71,7 @@ export function HostStand() {
   }, []);
 
   function startSeating(party: PendingParty, preferTableId?: number) {
+    setView("floor");
     setPending(party);
     setSelectedId(null);
     setChosenId(null);
@@ -195,15 +198,44 @@ export function HostStand() {
 
       <div className="grid flex-1 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_400px]">
         <section aria-label="Floor" className="floor-grid flex flex-col gap-3 p-3 md:p-6">
+          <div role="radiogroup" aria-label="View" className="flex gap-1 self-start rounded-md border border-rule bg-card p-0.5">
+            {(["floor", "timeline"] as const).map((option) => (
+              <button
+                key={option}
+                type="button"
+                role="radio"
+                aria-checked={view === option}
+                onClick={() => setView(option)}
+                className={cn(
+                  "h-8 rounded-[5px] px-3 text-[13px] font-semibold transition-colors duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/40",
+                  view === option ? "bg-ink text-white" : "text-pencil hover:text-ink",
+                )}
+              >
+                {option === "floor" ? "Floor" : "Timeline"}
+              </button>
+            ))}
+          </div>
           <div className="-mx-3 overflow-x-auto px-3 md:mx-0 md:px-0">
-            <div className="min-w-[620px] md:min-w-0">
-              <FloorPlan
-                tables={floor.tables}
-                nowTime={floor.now.time}
-                selectedId={selectedId}
-                highlight={highlight}
-                onTableClick={onTableClick}
-              />
+            <div className={cn("md:min-w-0", view === "floor" ? "min-w-[620px]" : "min-w-[760px]")}>
+              {view === "floor" ? (
+                <FloorPlan
+                  tables={floor.tables}
+                  nowTime={floor.now.time}
+                  selectedId={selectedId}
+                  highlight={highlight}
+                  onTableClick={onTableClick}
+                />
+              ) : (
+                <Timeline
+                  floor={floor}
+                  onBookingClick={(booking) =>
+                    startSeating(
+                      { kind: "reservation", reservationId: booking.id, name: booking.guestName, size: booking.partySize },
+                      booking.tableId,
+                    )
+                  }
+                />
+              )}
             </div>
           </div>
           <ul className="flex flex-wrap gap-x-5 gap-y-2 px-1 text-[13px] text-pencil" aria-label="Legend">

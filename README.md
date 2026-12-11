@@ -36,6 +36,7 @@ If `better-sqlite3` fails to load on your machine, run `npm --prefix apps/web re
 | R5 | Seat parties with a recommended table and a reason | Seat flow on the floor |
 | R6 | Turn tables: party left, table reset, running-long alerts | Table panel |
 | R7 | Walk-in waitlist with wait quotes from real turn times | Waitlist tab |
+| P2 | Timeline: today as a reservation book, one row per table | Host stand, Timeline toggle |
 
 Full acceptance criteria: [docs/requirements.md](docs/requirements.md).
 

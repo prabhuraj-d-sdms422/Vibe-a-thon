@@ -55,6 +55,7 @@ export function getFloor(ctx: Ctx): FloorResponse {
   }));
 
   const time = toHHMM(now.minutes);
+  const hours = serviceHours(ctx);
   return {
     now: { date: now.date, time, label: `${dayLabel(now, ctx.config.RESTAURANT_TZ)}, ${time}` },
     tables: tableViews(day, ctx),
@@ -65,5 +66,6 @@ export function getFloor(ctx: Ctx): FloorResponse {
       totalSeats: day.tables.reduce((sum, t) => sum + t.seats, 0),
       bookingsLeft: day.booked.length,
     },
+    service: { open: toHHMM(hours.open), close: toHHMM(hours.close) },
   };
 }

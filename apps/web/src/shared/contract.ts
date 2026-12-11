@@ -117,6 +117,8 @@ export type BookingView = {
   tableId: number;
   tableLabel: string;
   status: ReservationStatus;
+  /** Expected dining time for the party size; the booking holds its table this long. */
+  durationMin: number;
   /** Booked and 15+ minutes past its time. */
   late: boolean;
 };
@@ -139,6 +141,8 @@ export type FloorResponse = {
   bookings: BookingView[];
   waitlist: WaitlistView[];
   stats: { seatedCovers: number; totalSeats: number; bookingsLeft: number };
+  /** Opening and closing time today, "HH:MM". */
+  service: { open: string; close: string };
 };
 
 export type RecommendationResponse = {

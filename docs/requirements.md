@@ -83,4 +83,7 @@ Statement: "improve restaurant **table reservations** and **seating management**
 
 ## Parked
 
-(ideas that come up during the build land here)
+- **Timeline view (built at P2, 16:55):** the day as a reservation book, one row per table with every booking and seated party as a bar in time, so the host can see the gaps a walk-in fits into. Tapping a booking starts its seat flow.
+- Floor "time travel": scrub the floor plan forward to see it at 20:00 (projected states from the same intervals).
+- Joining tables for parties of 9+ (needs adjacency data on the floor plan).
+- SMS confirmations and reminders; staff login with roles.
