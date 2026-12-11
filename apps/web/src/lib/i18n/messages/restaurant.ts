@@ -1,6 +1,6 @@
 import type { Messages } from "@/lib/i18n";
 
-export type PhotoId = "dining" | "oven" | "prawns" | "bar";
+export type PhotoId = "dining" | "thali" | "prawns" | "bar";
 export type SpecialId = "bombil" | "prawns" | "jackfruit";
 export type MenuSectionId = "small" | "fire" | "sweet";
 export type MenuItemId =
@@ -21,6 +21,7 @@ type RestaurantMessages = {
   galleryTitle: string;
   photoCaption: Record<PhotoId, string>;
   photoAlt: Record<PhotoId, string>;
+  photoCredit: string;
   specialsTitle: string;
   specialsNote: string;
   specials: Record<SpecialId, { name: string; note: string }>;
@@ -36,17 +37,18 @@ export const restaurantMessages: Messages<RestaurantMessages> = {
   en: {
     galleryTitle: "A look inside",
     photoCaption: {
-      dining: "The dining room, window tables at dusk",
-      oven: "The wood-fired oven",
-      prawns: "Tandoori prawns, off the fire",
-      bar: "The bar counter after dark",
+      dining: "The dining room, set for lunch",
+      thali: "The lunch thali",
+      prawns: "Prawns off the grill, with lime",
+      bar: "The bar after dark",
     },
     photoAlt: {
-      dining: "Illustration of the dining room with tables set by three tall windows and brass pendant lamps",
-      oven: "Illustration of the domed wood-fired oven with a fire burning inside",
-      prawns: "Illustration of a white plate of tandoori prawns with a lemon wedge",
-      bar: "Illustration of the bar counter at night with bottles on lit shelves",
+      dining: "A dining room with dark wood panels, round tables, black chairs and booth seats",
+      thali: "A steel thali with curries in its sections and a stack of flatbreads, seen from above",
+      prawns: "A plate of cooked prawns with lime slices and basil",
+      bar: "Bottles lined up on wooden shelves behind the bar",
     },
+    photoCredit: "Photos from Unsplash",
     specialsTitle: "Chef's specials",
     specialsNote: "This week, from the morning catch at Khar Danda.",
     specials: {
@@ -90,17 +92,18 @@ export const restaurantMessages: Messages<RestaurantMessages> = {
   hi: {
     galleryTitle: "अंदर की एक झलक",
     photoCaption: {
-      dining: "डाइनिंग रूम, शाम को खिड़की वाली टेबलें",
-      oven: "लकड़ी की आँच वाला ओवन",
-      prawns: "तंदूरी झींगे, सीधे आँच से",
-      bar: "रात में बार काउंटर",
+      dining: "डाइनिंग रूम, दोपहर के खाने के लिए तैयार",
+      thali: "दोपहर की थाली",
+      prawns: "ग्रिल से उतरे झींगे, नींबू के साथ",
+      bar: "रात में बार",
     },
     photoAlt: {
-      dining: "डाइनिंग रूम का चित्र, तीन ऊँची खिड़कियों के पास सजी टेबलें और पीतल के लैंप",
-      oven: "गुंबद वाले लकड़ी के ओवन का चित्र, जिसके अंदर आग जल रही है",
-      prawns: "सफ़ेद प्लेट में तंदूरी झींगों और नींबू के टुकड़े का चित्र",
-      bar: "रात में बार काउंटर का चित्र, रोशन शेल्फ़ पर बोतलें",
+      dining: "गहरे रंग की लकड़ी, गोल टेबलों, काली कुर्सियों और बूथ सीटों वाला डाइनिंग रूम",
+      thali: "ऊपर से दिखती स्टील की थाली, खानों में करी और साथ में रोटियों का ढेर",
+      prawns: "प्लेट में पके हुए झींगे, नींबू के टुकड़े और तुलसी",
+      bar: "बार के पीछे लकड़ी की शेल्फ़ों पर कतार में रखी बोतलें",
     },
+    photoCredit: "तस्वीरें: Unsplash",
     specialsTitle: "शेफ़ की ख़ास पेशकश",
     specialsNote: "इस हफ़्ते, खार डांडा की सुबह की पकड़ से।",
     specials: {

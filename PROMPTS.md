@@ -430,3 +430,11 @@ Every prompt typed into Claude Code while building this project, in order. Captu
 ## Prompt 24 — 2026-12-11 17:54:50 IST
 
 > add real pictures of some restraunts and dishes on booking page
+
+## Prompt 25 — 2026-12-11 17:55:59 IST
+
+> Yes, locally
+
+## Prompt 26 — 2026-12-11 18:03:48 IST
+
+> push to github
