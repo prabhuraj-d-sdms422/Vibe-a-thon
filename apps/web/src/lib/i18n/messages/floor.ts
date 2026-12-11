@@ -79,6 +79,9 @@ type Floor = {
   windows: string;
   kitchen: string;
   entrance: string;
+  exit: string;
+  reception: string;
+  washrooms: string;
   minLeft: (n: number) => string;
   minOver: (n: number) => string;
   shortLeft: (n: number) => string;
@@ -183,7 +186,10 @@ export const floorMessages: Messages<Floor> = {
     floorPlan: "Dining room floor plan",
     windows: "Windows",
     kitchen: "Kitchen",
-    entrance: "Entrance",
+    entrance: "Entry",
+    exit: "Exit",
+    reception: "Reception",
+    washrooms: "Washrooms",
     minLeft: (n) => `${n} min left`,
     minOver: (n) => `${n} min over`,
     shortLeft: (n) => `${n} left`,
@@ -281,8 +287,11 @@ export const floorMessages: Messages<Floor> = {
     seatWalkInHere: "यहाँ वॉक-इन बिठाएँ",
     floorPlan: "डाइनिंग हॉल का फ़्लोर प्लान",
     windows: "खिड़कियाँ",
-    kitchen: "किचन",
-    entrance: "एंट्रेंस",
+    kitchen: "रसोई",
+    entrance: "प्रवेश",
+    exit: "निकास",
+    reception: "रिसेप्शन",
+    washrooms: "वॉशरूम",
     minLeft: (n) => `${n} मिनट बाकी`,
     minOver: (n) => `${n} मिनट ऊपर`,
     shortLeft: (n) => `${n} बाकी`,

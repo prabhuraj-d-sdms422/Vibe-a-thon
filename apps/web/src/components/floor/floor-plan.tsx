@@ -51,6 +51,10 @@ export function FloorPlan({ tables, nowTime, selectedId, highlight, onTableClick
           <rect width="8" height="8" fill="#ffffff" />
           <line x1="0" y1="0" x2="0" y2="8" stroke="var(--slate)" strokeWidth="2.2" opacity="0.45" />
         </pattern>
+        <pattern id="kitchen-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="9" height="9" fill="var(--laminate)" />
+          <line x1="0" y1="0" x2="0" y2="9" stroke="var(--rule)" strokeWidth="1.5" />
+        </pattern>
       </defs>
       <Room t={t} />
       {tables.map((table) => (
@@ -81,17 +85,44 @@ export function FloorPlan({ tables, nowTime, selectedId, highlight, onTableClick
 
 type FloorText = (typeof floorMessages)["en"];
 
+/** Architectural marks: walls, windows, doors, kitchen, washrooms, reception. Decorative; tables carry the meaning. */
 function Room({ t }: { t: FloorText }) {
+  const mark = { fill: "none", stroke: "var(--slate)", strokeWidth: 1.25 };
+  const swing = { fill: "none", stroke: "var(--slate)", strokeWidth: 1, strokeDasharray: "3 3" };
+  const label = { fontSize: 14, fill: "var(--pencil)", textAnchor: "middle" as const };
   return (
     <g aria-hidden>
+      {/* Kitchen: hatched back-of-house block in the top-right corner */}
+      <path d="M 876 14 H 964 A 16 16 0 0 1 980 30 V 150 H 876 Z" {...mark} fill="url(#kitchen-hatch)" />
+      <rect x="894" y="70" width="68" height="22" rx="4" fill="var(--laminate)" />
+      <text x="928" y="86" {...label}>{t.kitchen}</text>
+      {/* Washrooms beside the kitchen, with their own door */}
+      <rect x="778" y="14" width="88" height="80" {...mark} fill="var(--laminate)" />
+      <line x1="790" y1="94" x2="812" y2="94" stroke="var(--laminate)" strokeWidth="3" />
+      <line x1="790" y1="94" x2="790" y2="116" {...mark} />
+      <path d="M 790 116 A 22 22 0 0 0 812 94" {...swing} />
+      <text x="822" y="59" {...label}>{t.washrooms}</text>
+      {/* Walls and the window strip */}
       <rect x="20" y="14" width="960" height="592" rx="16" fill="none" stroke="var(--rule)" strokeWidth="2" />
-      {/* Window wall */}
       <line x1="60" y1="14" x2="700" y2="14" stroke="var(--pencil)" strokeWidth="5" strokeLinecap="round" opacity="0.5" />
-      <text x="704" y="34" fontSize="13" fill="var(--pencil)">{t.windows}</text>
-      {/* Entrance gap and host stand */}
-      <line x1="860" y1="606" x2="960" y2="606" stroke="var(--laminate)" strokeWidth="6" />
-      <text x="866" y="594" fontSize="13" fill="var(--pencil)">{t.entrance}</text>
-      <text x="886" y="40" fontSize="13" fill="var(--pencil)">{t.kitchen}</text>
+      <text x="706" y="37" fontSize="14" fill="var(--pencil)">{t.windows}</text>
+      {/* Entry: main door in the bottom wall, swinging in */}
+      <line x1="880" y1="606" x2="944" y2="606" stroke="var(--laminate)" strokeWidth="6" />
+      <line x1="880" y1="600" x2="880" y2="612" {...mark} strokeWidth={1.5} />
+      <line x1="944" y1="600" x2="944" y2="612" {...mark} strokeWidth={1.5} />
+      <line x1="880" y1="606" x2="880" y2="542" {...mark} strokeWidth={1.5} />
+      <path d="M 880 542 A 64 64 0 0 1 944 606" {...swing} />
+      <text x="914" y="531" {...label}>{t.entrance}</text>
+      {/* Reception: host desk just inside the entry */}
+      <rect x="768" y="548" width="96" height="32" rx="8" {...mark} fill="var(--laminate)" />
+      <text x="816" y="569" {...label}>{t.reception}</text>
+      {/* Exit: fire door in the left wall */}
+      <line x1="20" y1="520" x2="20" y2="568" stroke="var(--laminate)" strokeWidth="6" />
+      <line x1="14" y1="520" x2="26" y2="520" {...mark} strokeWidth={1.5} />
+      <line x1="14" y1="568" x2="26" y2="568" {...mark} strokeWidth={1.5} />
+      <line x1="20" y1="568" x2="68" y2="568" {...mark} strokeWidth={1.5} />
+      <path d="M 68 568 A 48 48 0 0 0 20 520" {...swing} />
+      <text x="30" y="508" fontSize="14" fill="var(--pencil)">{t.exit}</text>
     </g>
   );
 }
