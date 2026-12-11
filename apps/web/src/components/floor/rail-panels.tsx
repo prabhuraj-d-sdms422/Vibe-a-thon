@@ -191,7 +191,7 @@ function ordinal(n: number): string {
 export function quoteLabel(quotedMin: number | null): string {
   if (quotedMin === null) return "No table before close";
   if (quotedMin === 0) return "Table free now";
-  return `About ${quotedMin} min`;
+  return `About ${durationLabel(quotedMin)}`;
 }
 
 export function WaitlistPanel({

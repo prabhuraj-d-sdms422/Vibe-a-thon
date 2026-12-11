@@ -18,7 +18,8 @@ const guestName = z
   .string()
   .trim()
   .min(1, "Enter the guest's name")
-  .max(60, "Keep the name under 60 characters");
+  .max(60, "Keep the name under 60 characters")
+  .regex(/^[\p{L}\p{M}][\p{L}\p{M}' .-]*$/u, "Use letters, spaces, apostrophes or hyphens in the name");
 const phone = z
   .string()
   .trim()

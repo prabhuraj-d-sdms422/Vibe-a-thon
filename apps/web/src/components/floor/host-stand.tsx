@@ -165,7 +165,7 @@ export function HostStand() {
           <span className="font-heading text-[22px] font-bold text-bottle">Floorbook</span>
           <span className="hidden text-pencil sm:inline">Juniper Table</span>
         </div>
-        <div className="tabular flex items-baseline gap-4 text-[15px]">
+        <div className="tabular flex items-baseline gap-4 text-[15px] max-sm:order-last max-sm:w-full">
           <span className="font-semibold">{floor.now.label}</span>
           <span className="text-pencil">
             <span className="font-semibold text-ink">{floor.stats.seatedCovers}</span> of {floor.stats.totalSeats} seats filled
@@ -195,13 +195,17 @@ export function HostStand() {
 
       <div className="grid flex-1 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_400px]">
         <section aria-label="Floor" className="floor-grid flex flex-col gap-3 p-3 md:p-6">
-          <FloorPlan
-            tables={floor.tables}
-            nowTime={floor.now.time}
-            selectedId={selectedId}
-            highlight={highlight}
-            onTableClick={onTableClick}
-          />
+          <div className="-mx-3 overflow-x-auto px-3 md:mx-0 md:px-0">
+            <div className="min-w-[620px] md:min-w-0">
+              <FloorPlan
+                tables={floor.tables}
+                nowTime={floor.now.time}
+                selectedId={selectedId}
+                highlight={highlight}
+                onTableClick={onTableClick}
+              />
+            </div>
+          </div>
           <ul className="flex flex-wrap gap-x-5 gap-y-2 px-1 text-[13px] text-pencil" aria-label="Legend">
             {LEGEND.map((state) => (
               <li key={state} className="flex items-center gap-2">
