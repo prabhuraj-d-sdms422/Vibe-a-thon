@@ -60,6 +60,21 @@ type BookMessages = {
   dateAt: (date: string, time: string) => string;
   holdPolicy: string;
   bookAnother: string;
+  stepOf: (n: number, total: number) => string;
+  changeAria: (what: string) => string;
+  moreDates: string;
+  continue: string;
+  addNote: string;
+  otherDay: string;
+  bestTableShort: string;
+  tableShort: (label: string) => string;
+  downloadReceipt: string;
+  receiptTitle: string;
+  receiptFailed: string;
+  confirmedLabel: string;
+  dateLabel: string;
+  timeLabel: string;
+  receiptFooter: string;
 };
 
 export const bookMessages: Messages<BookMessages> = {
@@ -124,6 +139,21 @@ export const bookMessages: Messages<BookMessages> = {
     holdPolicy:
       "We hold tables for 15 minutes after the booking time. To change or cancel, call +91 22 4000 1234 with your code.",
     bookAnother: "Book another table",
+    stepOf: (n, total) => `Step ${n} of ${total}`,
+    changeAria: (what) => `Change: ${what}`,
+    moreDates: "Show more dates",
+    continue: "Continue",
+    addNote: "Add a note (allergies, a birthday…)",
+    otherDay: "Choose another day",
+    bestTableShort: "Best table",
+    tableShort: (label) => `Table ${label}`,
+    downloadReceipt: "Download receipt",
+    receiptTitle: "Booking receipt",
+    receiptFailed: "Couldn't create the receipt. Take a screenshot of this page instead.",
+    confirmedLabel: "Booking confirmed",
+    dateLabel: "Date",
+    timeLabel: "Time",
+    receiptFooter: "Show this receipt at the reception.",
   },
   hi: {
     blurb:
@@ -186,5 +216,20 @@ export const bookMessages: Messages<BookMessages> = {
     holdPolicy:
       "बुकिंग के समय के बाद हम 15 मिनट तक टेबल रखते हैं। बदलने या रद्द करने के लिए अपने कोड के साथ +91 22 4000 1234 पर फ़ोन करें।",
     bookAnother: "एक और टेबल बुक करें",
+    stepOf: (n, total) => `चरण ${n} / ${total}`,
+    changeAria: (what) => `बदलें: ${what}`,
+    moreDates: "और तारीखें दिखाएँ",
+    continue: "आगे बढ़ें",
+    addNote: "नोट जोड़ें (एलर्जी, जन्मदिन…)",
+    otherDay: "दूसरा दिन चुनें",
+    bestTableShort: "सबसे अच्छी टेबल",
+    tableShort: (label) => `टेबल ${label}`,
+    downloadReceipt: "रसीद डाउनलोड करें",
+    receiptTitle: "बुकिंग रसीद",
+    receiptFailed: "रसीद नहीं बन पाई। इस पेज का स्क्रीनशॉट ले लें।",
+    confirmedLabel: "बुकिंग पक्की",
+    dateLabel: "तारीख",
+    timeLabel: "समय",
+    receiptFooter: "रिसेप्शन पर यह रसीद दिखाएँ।",
   },
 };
